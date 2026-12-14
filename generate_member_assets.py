@@ -9,7 +9,7 @@ Caractéristiques :
   * Distribution verticale harmonieuse (Zéro zone vide, marges équilibrées)
   * 4 pôles d'expertises complets avec titres, descriptions d'impact et tags de valeur
   * Encart QR Code avec appel à l'action « Échange découverte 30 min offertes »
-  * Bandeau de réassurance à 3 piliers (Livrable 14 jours, Loi 25/RGPD, 10+ ans d'expérience)
+  * Bandeau de méthode en trois étapes
   * Pied de page exécutif Dark Slate
 - Bannières de Profil 16:9 HD (1376x768 px) & Miniatures Annuaire (300x180 px)
   * Cadrage portrait vertical optimisé
@@ -171,16 +171,16 @@ def make_circular_photo(photo_im, diameter):
 
 
 def _draw_square_trust_bar(draw, W, y_top, primary_color, secondary_color):
-    """Dessine une barre de réassurance à 3 piliers (Livrable 14j, Loi 25/RGPD, 10+ ans)."""
+    """Dessine une barre de méthode en trois étapes."""
     margin_x = 110
     total_w = W - (margin_x * 2)  # 2180 px
     card_w = (total_w - 40) // 3  # ~713 px
     card_h = 220
 
     trust_items = [
-        ("⚡ PREMIER LIVRABLE EN 14 JOURS", "Décisions, coûts et risques écrits avant la 1ère ligne de code", primary_color),
-        ("🛡️ CONFORMITÉ LOI 25 & RGPD", "Bases sécurisées (RAG) avec sources citées & hébergement souverain", secondary_color),
-        ("🎓 10+ ANS D'INGÉNIERIE & ENSEIGNEMENT", "Expérience AKKA, Artal, Atos · Ateliers pratiques sur vos cas réels", primary_color)
+        ("CADRER LE TEST", "Choisir un processus et un résultat à mesurer", primary_color),
+        ("VÉRIFIER LES DONNÉES", "Définir les accès et la confidentialité selon le projet", secondary_color),
+        ("DÉCIDER APRÈS L’ESSAI", "Comparer le résultat au travail habituel", primary_color)
     ]
 
     for i, (title, desc, accent) in enumerate(trust_items):
@@ -251,7 +251,7 @@ def get_gufaca_website_services():
         {
             "title": "Intelligence Artificielle & Automatisation",
             "desc": "Systèmes autonomes : agents vocaux 24/7 (zéro appel manqué), chatbots de qualification & traitement documentaire.",
-            "tag": "PREMIER LIVRABLE EN 14 JOURS"
+            "tag": "PÉRIMÈTRE VALIDÉ AVANT L’ESSAI"
         },
         {
             "title": "Sites Web & Applications Mobiles sur-mesure",
@@ -265,7 +265,7 @@ def get_gufaca_website_services():
         },
         {
             "title": "Direction Technique (CTO Externe) & Formations",
-            "desc": "Gouvernance IA, conformité Loi 25 / RGPD et ateliers pratiques dispensés par un enseignant en informatique.",
+            "desc": "Gouvernance IA, revue des exigences de confidentialité et ateliers pratiques.",
             "tag": "10+ ANS D'INGÉNIERIE"
         }
     ]
@@ -321,7 +321,7 @@ def generate_square_flyer_style_1_centered(
     draw.text(((W - sub_w) // 2, cur_y), subtitle.upper(), fill=(71, 85, 105, 255), font=font_sub)
     cur_y += 55
 
-    slogan_site = "90 % des entreprises ont adopté l'IA. 6 % en tirent profit. Nous travaillons sur ces 6 %."
+    slogan_site = "Testez une automatisation sur un processus précis avant de la généraliser."
     font_hook, _, hook_w = fit_text_to_width(draw, slogan_site, initial_size=26, max_width=W - 300, min_size=18, bold=False)
     draw.text(((W - hook_w) // 2, cur_y), slogan_site, fill=primary, font=font_hook)
     cur_y += 45
@@ -475,11 +475,11 @@ def generate_square_flyer_style_2_header_card(
     font_sub, _, _ = fit_text_to_width(draw, subtitle, initial_size=36, max_width=max_header_w, min_size=24, bold=True)
     draw.text((hx, 185), subtitle, fill=secondary, font=font_sub)
 
-    devise = "Premier livrable fonctionnel en 14 jours · Décisions, coûts et risques écrits d'avance"
+    devise = "Périmètre, coût et risques définis avant de commencer"
     font_dev, _, _ = fit_text_to_width(draw, devise, initial_size=24, max_width=max_header_w, min_size=17, bold=False)
     draw.text((hx, 255), devise, fill=(203, 213, 225, 255), font=font_dev)
 
-    sub_devise = "Conformité stricte Loi 25 (Québec) et RGPD · 10+ ans d'expérience en ingénierie logicielle"
+    sub_devise = "Revue des accès et des exigences de confidentialité selon le mandat"
     font_sdev, _, _ = fit_text_to_width(draw, sub_devise, initial_size=20, max_width=max_header_w, min_size=15, bold=False)
     draw.text((hx, 305), sub_devise, fill=(148, 163, 184, 255), font=font_sdev)
 
@@ -572,7 +572,7 @@ def generate_square_flyer_style_3_asymmetric(
     """
     Style Carré 3 : « Square Bold Impact »
     - Accroche percutante et typographie XXL issue de gufaca.com
-    - Grand slogan McKinsey 2026 : "90% ont adopté l'IA. 6% en tirent profit."
+    - Accroche axée sur un essai mesurable
     - QR Code XXL avec lisibilité optique maximale
     - Bandeau de réassurance à 3 piliers
     """
@@ -605,12 +605,12 @@ def generate_square_flyer_style_3_asymmetric(
             cur_y += 220
 
     # 2. Slogan d'impact du site
-    slogan = "90 % des entreprises ont adopté l'IA. 6 % en tirent profit."
+    slogan = "Testez une automatisation sur un processus précis."
     font_slogan, _, slog_w = fit_text_to_width(draw, slogan, initial_size=46, max_width=W - 240, min_size=30, bold=True)
     draw.text(((W - slog_w) // 2, cur_y), slogan, fill=primary, font=font_slogan)
     cur_y += 65
 
-    sub_slogan = "Nous travaillons sur ces 6 % : conception d'agents IA et logiciels rentables pour PME"
+    sub_slogan = "Choisissez d’abord un résultat à mesurer avant de poursuivre."
     font_sub, _, sub_w = fit_text_to_width(draw, sub_slogan, initial_size=30, max_width=W - 240, min_size=20, bold=False)
     draw.text(((W - sub_w) // 2, cur_y), sub_slogan, fill=(90, 105, 125, 255), font=font_sub)
     cur_y += 60
@@ -686,7 +686,7 @@ def generate_square_flyer_style_3_asymmetric(
     font_url, _, url_w = fit_text_to_width(draw, clean_url, initial_size=54, max_width=qr_box_w - 60, min_size=34, bold=True)
     draw.text((qr_box_x + (qr_box_w - url_w) // 2, cta_y + cta_h + 35), clean_url, fill=secondary, font=font_url)
 
-    sub_note = "Premier livrable fonctionnel en 14 jours garanti"
+    sub_note = "Périmètre et échéancier discutés ensemble"
     font_note, _, note_w = fit_text_to_width(draw, sub_note, initial_size=20, max_width=qr_box_w - 60, min_size=16, bold=False)
     draw.text((qr_box_x + (qr_box_w - note_w) // 2, cta_y + cta_h + 120), sub_note, fill=(100, 116, 139, 255), font=font_note)
 
@@ -767,7 +767,7 @@ def generate_banner_style_1_executive(
     draw.text((text_x, cur_y), headline, fill=(235, 242, 252, 255), font=font_head)
     cur_y += 50
 
-    promesse = "Premier livrable fonctionnel en 14 jours · Conformité Loi 25 (QC) & RGPD"
+    promesse = "Un premier essai ciblé avec un résultat à mesurer"
     font_prom, _, _ = fit_text_to_width(draw, promesse, initial_size=22, max_width=available_w, min_size=16, bold=False)
     draw.text((text_x, cur_y), promesse, fill=(148, 163, 184, 255), font=font_prom)
     cur_y += 55
@@ -853,7 +853,7 @@ def generate_banner_style_2_circular(
     draw.text((text_x, cur_y), headline, fill=(215, 228, 245, 255), font=font_head)
     cur_y += 50
 
-    promesse = "Premier livrable fonctionnel en 14 jours · Conformité Loi 25 (QC) & RGPD"
+    promesse = "Un premier essai ciblé avec un résultat à mesurer"
     font_prom, _, _ = fit_text_to_width(draw, promesse, initial_size=22, max_width=available_w, min_size=16, bold=False)
     draw.text((text_x, cur_y), promesse, fill=(148, 163, 184, 255), font=font_prom)
     cur_y += 55
@@ -932,7 +932,7 @@ def generate_banner_style_3_split(
     draw.text((text_x, cur_y), headline, fill=(255, 255, 255, 255), font=font_head)
     cur_y += 50
 
-    promesse = "Premier livrable fonctionnel en 14 jours · Conformité Loi 25 (QC) & RGPD"
+    promesse = "Un premier essai ciblé avec un résultat à mesurer"
     font_prom, _, _ = fit_text_to_width(draw, promesse, initial_size=22, max_width=available_w, min_size=16, bold=False)
     draw.text((text_x, cur_y), promesse, fill=(148, 163, 184, 255), font=font_prom)
     cur_y += 55
@@ -966,7 +966,7 @@ def generate_text_deliverables(name, company, subtitle, website, email, phone, c
 
 ## 1. Vision & Positionnement
 
-« 90 % des entreprises ont adopté l'IA. 6 % en tirent profit. Nous travaillons sur ces 6 %. »
+« Testez une automatisation sur un processus précis avant de la généraliser. »
 
 Chez {company}, notre mission est de rendre la technologie de pointe, l'intelligence artificielle et l'automatisation directement rentables, sécurisées et accessibles pour les PME et entreprises en croissance.
 
@@ -988,9 +988,9 @@ Accompagnement stratégique pour éclairer vos choix technologiques, auditer vos
 
 ## 3. Notre Engagement & Méthodologie
 
-Premier livrable fonctionnel en 14 jours chrono. Décisions, coûts et risques écrits d'avance pour une visibilité totale.
+Nous précisons le périmètre, les délais, les coûts et les risques avant de commencer.
 
-Conformité rigoureuse aux lois sur la protection des données et de la vie privée (Loi 25 au Québec et RGPD).
+Nous discutons des accès et des obligations de confidentialité applicables au mandat.
 
 Architecture logicielle robuste, souveraine et pérenne avec code source propriété exclusive du client.
 
@@ -1014,7 +1014,7 @@ Site web : {website}
 
 ## 1. Vision & Strategic Positioning
 
-"90% of businesses have adopted AI. Only 6% profit from it. We work on that 6%."
+Start with one workflow and one outcome you can measure.
 
 At {company}, our mission is to make advanced technology, artificial intelligence, and intelligent automation directly profitable, secure, and accessible for SMBs and growing organizations.
 
@@ -1036,9 +1036,9 @@ Executive advisory to guide technology investments, audit software architectures
 
 ## 3. Our Guarantees & Delivery Methodology
 
-First functional deliverable deployed within 14 business days. Upfront technical decisions, transparent budgets, and fully documented roadmaps.
+We agree on scope, timing, costs and risks before work starts.
 
-Strict compliance with privacy legislation and enterprise security standards (Quebec's Law 25 and European GDPR).
+We discuss access and the privacy requirements that apply to the project.
 
 Enterprise-grade architecture with zero vendor lock-in: complete client ownership of source code, intellectual property, and data pipelines.
 
@@ -1066,13 +1066,13 @@ Texte à déclamer :
 
 Bonjour à tous, je suis {name}, ingénieur logiciel et fondateur de {company} à {city}.
 
-Saviez-vous que 90 % des entreprises ont commencé à intégrer l'intelligence artificielle, mais que seulement 6 % réussissent réellement à en tirer un profit mesurable ? Chez {company}, nous travaillons précisément avec ces 6 %.
+Quand une équipe recopie la même information dans plusieurs outils, on commence par regarder où elle perd du temps.
 
 La majorité des PME perdent entre 10 et 15 heures par semaine sur des tâches répétitives, la ressaisie manuelle de données ou des systèmes logiciels qui ne communiquent pas entre eux.
 
 Notre rôle est d'éliminer ces freins : nous concevons des agents IA sur-mesure qui automatisent vos processus 24h sur 24, nous développons des applications web et mobiles ultra-rapides, et nous prenons en charge votre direction technique externalisée.
 
-Notre promesse est concrète : un premier livrable fonctionnel en 14 jours chrono, avec une conformité totale à la Loi 25 québécoise et au RGPD.
+On choisit un processus et un résultat à mesurer avant de décider ce qui mérite d’être automatisé.
 
 J'offre avec grand plaisir à chaque membre un diagnostic stratégique de 30 minutes sans engagement directement avec moi pour identifier vos gains de temps immédiats.
 
@@ -1090,13 +1090,13 @@ Verbatim Pitch:
 
 Hello everyone, I am {name}, software engineer and founder of {company} in {city}.
 
-Did you know that 90% of businesses have started adopting artificial intelligence, yet only 6% are generating measurable bottom-line profit from it? At {company}, we work specifically with that 6%.
+When a team copies the same information into several tools, we first look at where it loses time.
 
 Most growing companies lose 10 to 15 hours every week on repetitive tasks, manual data entry, and outdated software systems that do not talk to each other.
 
 Our mission is to eliminate those bottlenecks: we engineer custom 24/7 AI agents that automate your daily operations, develop high-performance web and mobile applications, and provide fractional CTO technical leadership.
 
-Our commitment is concrete: we deploy your first functional deliverable in 14 business days, with complete compliance with Quebec's Law 25 and GDPR privacy standards.
+We pick a workflow and a result to measure before deciding what is worth automating.
 
 I am pleased to offer every member a complimentary 30-minute strategic diagnostic session directly with me to identify your immediate ROI and efficiency gains.
 
@@ -1203,6 +1203,8 @@ def run_all_variations(
     photo_path, logo_path, name, company, subtitle, headline, bullets, services, website, email, phone, city, out_dir
 ):
     """Génère l'ensemble complet des 3 styles de bannières, 3 styles d'affiches carrées et livrables textuels."""
+    if (name, company, website) != ("Alpha Oumar Sow", "GUFACA", "https://gufaca.com"):
+        raise ValueError("Les gabarits historiques sont réservés à la démonstration Gufaca.")
     os.makedirs(out_dir, exist_ok=True)
     contact_line = f"{email}  •  {phone}  •  {city}  •  gufaca.com"
 
@@ -1270,21 +1272,44 @@ def run_all_variations(
 # ==============================================================================
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Générateur d'Affiches Carrées & Bannières Officielles — GUFACA")
-    parser.add_argument("--demo", action="store_true", help="Génère toutes les variantes de démonstration")
-    parser.add_argument("--name", type=str, default="Alpha Oumar Sow", help="Nom du dirigeant ou représentant")
-    parser.add_argument("--company", type=str, default="GUFACA", help="Nom de l'entreprise")
-    parser.add_argument("--subtitle", type=str, default="Ingénierie Logicielle & Intelligence Artificielle", help="Sous-titre ou spécialité")
-    parser.add_argument("--headline", type=str, default="Ingénierie Logicielle & Intelligence Artificielle", help="Accroche de bannière")
-    parser.add_argument("--website", type=str, default="https://gufaca.com", help="Site web officiel (pour le QR code)")
-    parser.add_argument("--email", type=str, default="contact@gufaca.com", help="Courriel direct")
-    parser.add_argument("--phone", type=str, default="(514) 754-9984", help="Numéro de téléphone")
-    parser.add_argument("--city", type=str, default="Montréal, QC", help="Ville et province")
+    parser = argparse.ArgumentParser(description="Kit GR : choisissez la démonstration Gufaca ou vos propres actifs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo", action="store_true", help="Gabarits historiques Gufaca, sans personnalisation")
+    mode.add_argument("--member", action="store_true", help="Actifs indépendants pour un membre")
+    parser.add_argument("--role", type=str, help="Rôle publié tel qu’il est fourni")
+    parser.add_argument("--name", type=str, default=None, help="Nom du dirigeant ou représentant")
+    parser.add_argument("--company", type=str, default=None, help="Nom de l'entreprise")
+    parser.add_argument("--subtitle", type=str, default=None, help="Sous-titre ou spécialité")
+    parser.add_argument("--headline", type=str, default=None, help="Accroche de bannière")
+    parser.add_argument("--website", type=str, default=None, help="Site web officiel (pour le QR code)")
+    parser.add_argument("--email", type=str, default=None, help="Courriel direct")
+    parser.add_argument("--phone", type=str, default=None, help="Numéro de téléphone")
+    parser.add_argument("--city", type=str, default=None, help="Ville et province")
     parser.add_argument("--photo", type=str, default=None, help="Chemin vers la photo portrait du dirigeant")
     parser.add_argument("--logo", type=str, default=None, help="Chemin vers le logo haute résolution")
     parser.add_argument("--out-dir", type=str, default=None, help="Dossier de destination des images générées")
 
     args = parser.parse_args()
+
+    if not args.demo:
+        from member_edition import generate_member_edition
+        try:
+            generate_member_edition(args, get_system_font)
+        except ValueError as exc:
+            parser.error(str(exc))
+        sys.exit(0)
+
+    if any(getattr(args, field) is not None for field in (
+        "name", "company", "subtitle", "headline", "role", "website", "email", "phone", "city", "photo", "logo"
+    )):
+        parser.error("--demo ne prend aucune donnée de membre; utilisez --member.")
+    args.name = "Alpha Oumar Sow"
+    args.company = "GUFACA"
+    args.subtitle = args.headline = "Ingénierie Logicielle & Intelligence Artificielle"
+    args.website = "https://gufaca.com"
+    args.email = "contact@gufaca.com"
+    args.phone = "(514) 754-9984"
+    args.city = "Montréal, QC"
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     sample_logo = args.logo or os.path.join(base_dir, "assets", "sample_logo.png")
