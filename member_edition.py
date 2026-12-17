@@ -72,7 +72,44 @@ def text(draw, value, xy, font_builder, *, width, size, minimum, color, bold=Fal
     raise ValueError("Un champ ne tient pas dans le visuel. Raccourcissez le texte ou l’adresse.")
 
 
-def draw_flyer(args, font, palette, index):
+def draw_website(draw, website, xy, font_builder, *, width, size, minimum, color, bold=False):
+    if not website:
+        return
+    try:
+        text(draw, website, xy, font_builder, width=width, size=size, minimum=minimum,
+             color=color, bold=bold)
+        return
+    except ValueError:
+        pass
+    # Preserve the full visible destination on two lines when a campaign URL does not fit.
+    font = font_builder(minimum, bold=bold)
+    for end in range(len(website) - 1, 0, -1):
+        first, second = website[:end], website[end:]
+        if max(draw.textlength(first, font=font), draw.textlength(second, font=font)) <= width:
+            draw.text(xy, first, font=font, fill=color, anchor="lt")
+            draw.text((xy[0], xy[1] + minimum + 9), second, font=font, fill=color, anchor="lt")
+            return
+    raise ValueError("L’adresse ne tient pas dans le visuel. Raccourcissez le lien.")
+
+
+def make_member_qr(website, side):
+    """Fit a sharp QR on a square without resampling its individual modules."""
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=1, border=4)
+    qr.add_data(website)
+    qr.make(fit=True)
+    modules_with_border = qr.modules_count + 2 * qr.border
+    scale = side // modules_with_border
+    if scale < 1:
+        raise ValueError("Le QR ne tient pas dans le format demandé.")
+    modules = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    size = modules_with_border * scale
+    pixels = modules.resize((size, size), Image.Resampling.NEAREST)
+    canvas = Image.new("RGB", (side, side), "white")
+    canvas.paste(pixels, ((side - size) // 2, (side - size) // 2))
+    return canvas
+
+
+def draw_flyer(args, font, palette, index, qr_image):
     fg, base, accent = palette
     im = Image.new("RGB", (2400, 2400), base)
     dr = ImageDraw.Draw(im)
@@ -97,18 +134,16 @@ def draw_flyer(args, font, palette, index):
          size=62, minimum=35, color=label)
     if args.photo:
         paste_asset(im, args.photo, (1733, 1130), (490, 490), round_photo=True)
-    contacts = [x for x in (args.email, args.phone, args.city, args.website) if x]
-    if contacts:
+    contacts = [x for x in (args.email, args.phone, args.city) if x]
+    if contacts or args.website:
         dr.rounded_rectangle((126, 1630, 2274, 2255), radius=48, fill="white")
     for row, value in enumerate(contacts):
         text(dr, value, (190, 1700 + row * 90), font, width=1510 if args.website else 1940,
-             size=48, minimum=21, color="#15362c", bold=value == args.website)
-    if args.website:
-        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=11, border=4)
-        qr.add_data(args.website)
-        pixels = qr.make_image(fill_color="black", back_color="white").convert("RGB")
-        pixels.thumbnail((486, 486), Image.Resampling.NEAREST)
-        im.paste(pixels, (1740 + (486-pixels.width)//2, 1688 + (486-pixels.height)//2))
+             size=48, minimum=21, color="#15362c")
+    draw_website(dr, args.website, (190, 1700 + len(contacts) * 90), font,
+                 width=1510, size=48, minimum=21, color="#15362c", bold=True)
+    if qr_image is not None:
+        im.paste(qr_image, (1740, 1688))
     return im
 
 
@@ -131,7 +166,7 @@ def draw_banner(args, font, palette, index):
     text(dr, args.role, (left, 386), font, width=1296-left, size=40, minimum=16, color=fg, bold=True)
     text(dr, args.headline or args.subtitle, (left, 476), font, width=1296-left,
          size=39, minimum=16, color=fg)
-    text(dr, args.website, (left, 619), font, width=1296-left, size=33, minimum=12, color=fg)
+    draw_website(dr, args.website, (left, 619), font, width=1296-left, size=33, minimum=12, color=fg)
     return im
 
 
@@ -164,8 +199,10 @@ def generate_member_edition(args, font):
     )
     # Generate before writing, so an oversized value cannot leave a partial identity pack.
     images = []
+    poster_qr = make_member_qr(args.website, 486) if args.website else None
+    standalone_qr = make_member_qr(args.website, 600) if args.website else None
     for index, (key, palette) in enumerate(styles, 1):
-        flyer = draw_flyer(args, font, palette, index)
+        flyer = draw_flyer(args, font, palette, index, poster_qr)
         banner = draw_banner(args, font, palette, index)
         thumb = ImageOps.pad(banner, (300, 180), method=Image.Resampling.LANCZOS, color=palette[1])
         images.append((key, flyer, banner, thumb))
@@ -175,5 +212,7 @@ def generate_member_edition(args, font):
         flyer.save(out / f"affiche-{key}.jpg", quality=94, dpi=(300, 300))
         banner.save(out / f"banniere-{key}-HD.jpg", quality=94)
         thumb.save(out / f"banniere-{key}-300x180.jpg", quality=94)
+    if standalone_qr is not None:
+        standalone_qr.save(out / "qr-site.png", dpi=(300, 300))
     save_texts(args, out)
     print(f"Fichiers du membre : {out}. Vérifiez les coordonnées et le QR avant diffusion.")

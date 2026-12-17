@@ -33,7 +33,7 @@ python generate_member_assets.py --member \
 - `--photo` et `--logo` prennent des images locales que vous avez le droit d’utiliser. Sans fichier, aucun portrait ou logo n’est ajouté.
 - Les trames FR/EN se limitent aux renseignements fournis. Ajustez votre offre dans les textes avant de les partager; ne promettez ni délai ni résultat qui n’a pas été convenu.
 
-Le dossier contient trois affiches carrées 2400 × 2400 (PNG et JPEG, 300 ppp), trois bannières 1376 × 768 et leurs miniatures 300 × 180, plus six trames Markdown. Avant impression, comparez le nom et les coordonnées aux originaux, lisez le QR avec votre téléphone et vérifiez l’adresse complète. Le kit ne vérifie pas que votre site est en ligne.
+Le dossier contient trois affiches carrées 2400 × 2400 (PNG et JPEG, 300 ppp), trois bannières 1376 × 768 et leurs miniatures 300 × 180, plus six trames Markdown. Avec une adresse, le fichier `qr-site.png` (600 × 600, 300 ppp) permet aussi d’ajouter le même QR à un autre support : conservez sa bordure blanche et ne l’étirez pas. Avant d’imprimer une série, imprimez un exemplaire à la taille finale, scannez-le avec votre téléphone et vérifiez le nom, les coordonnées et l’adresse complète. Le kit ne vérifie pas que votre site est en ligne.
 
 ## Exemples Gufaca
 

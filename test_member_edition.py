@@ -14,6 +14,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent
 URL = "https://atelier.example/services"
+LONG_URL = "https://atelier.example/campagne?utm_source=carte&utm_medium=qr&utm_campaign=" + "a" * 62
 STYLES = ("clair", "nuit", "sauge")
 
 def run(*args):
@@ -52,7 +53,7 @@ class TestMemberEdition(unittest.TestCase):
 
     def test_all_dimensions_and_print_resolution(self):
         for case in (self.full, self.minimal):
-            self.assertEqual(len(list(case.iterdir())),18)
+            self.assertEqual(len(list(case.iterdir())), 19 if case == self.full else 18)
             for style in STYLES:
                 for ext in ("png", "jpg"):
                     with Image.open(case / f"affiche-{style}.{ext}") as img:
@@ -69,6 +70,28 @@ class TestMemberEdition(unittest.TestCase):
                 with self.subTest(style=style, ext=ext):
                     self.assertEqual(decoded(self.full / f"affiche-{style}.{ext}"),[URL])
                     self.assertEqual(decoded(self.minimal / f"affiche-{style}.{ext}"),[])
+
+    def test_standalone_qr_canvas_has_white_margin_and_print_resolution(self):
+        self.assertFalse((self.minimal / "qr-site.png").exists())
+        with Image.open(self.full / "qr-site.png") as image:
+            self.assertEqual(image.size, (600, 600))
+            self.assertAlmostEqual(image.info["dpi"][0], 300, delta=1)
+            dark = image.convert("L").point(lambda pixel: 255 - pixel)
+            left, top, right, bottom = dark.getbbox()
+            self.assertGreaterEqual(min(left, top, 600 - right, 600 - bottom), 4)
+
+    @unittest.skipUnless(zxingcpp, "Optional optical QR decoder not installed")
+    def test_long_campaign_url_decodes_in_standalone_and_resized_posters(self):
+        dest = Path(self.tmp.name) / "campaign"
+        result = run("--member", "--name", "Sam Exemple", "--company", "Atelier Exemple",
+                     "--website", LONG_URL, "--out-dir", str(dest))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(decoded(dest / "qr-site.png"), [LONG_URL])
+        for style in STYLES:
+            with self.subTest(style=style):
+                with Image.open(dest / f"affiche-{style}.jpg") as image:
+                    screen = image.resize((900, 900), Image.Resampling.LANCZOS)
+                    self.assertEqual([code.text for code in zxingcpp.read_barcodes(screen)], [LONG_URL])
 
     def test_bilingual_text_lacks_historical_fallbacks_and_claims(self):
         for case, identity in ((self.full,"Sam Exemple"),(self.minimal,"Alex Test")):
@@ -121,7 +144,7 @@ class TestMemberEdition(unittest.TestCase):
         r = run("--member","--name","Autre Exemple","--company","Autre Atelier","--out-dir",str(self.full))
         self.assertEqual(2,r.returncode)
         self.assertEqual(old,(self.full / "profil_membre_fr.md").read_bytes())
-        self.assertEqual(len(list(self.full.iterdir())),18)
+        self.assertEqual(len(list(self.full.iterdir())), 19)
 
 if __name__ == "__main__":
     unittest.main()
